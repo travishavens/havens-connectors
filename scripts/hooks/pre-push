@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Install with git config --local core.hooksPath "$PWD/scripts/hooks"
+set -euo pipefail
+if ! read -r local_ref tip remote_ref old; then exit 0; fi
+if read -r extra; then echo 'Push one branch at a time.' >&2; exit 1; fi
+[[ "$remote_ref" == refs/heads/* && "$local_ref" == "$remote_ref" ]] || exit 1
+[[ "$tip" =~ ^[0-9a-f]{40}$ && "$tip" != 0000000000000000000000000000000000000000 ]] || exit 1
+if [[ "$old" != 0000000000000000000000000000000000000000 ]]; then
+  git merge-base --is-ancestor "$old" "$tip"
+fi
+cd "$(git rev-parse --show-toplevel)"
+[[ "$(git rev-parse --is-shallow-repository)" == false ]]
+[[ "$(git rev-list --max-parents=0 "$tip")" == 2cc66e72e40228813be67384fa206097428959cf ]]
+[[ "$(gitleaks version)" == 8.30.1 ]] || { echo 'Use Gitleaks 8.30.1.' >&2; exit 1; }
+# Read scanner settings from a private scratch directory, never from the outgoing tree.
+umask 077
+tmp=$(mktemp -d)
+trap 'rm -f "$tmp/default.toml" "$tmp/empty"; rmdir "$tmp"' EXIT
+printf '[extend]\nuseDefault = true\n' > "$tmp/default.toml"
+: > "$tmp/empty"
+gitleaks git . --no-banner --redact=100 --ignore-gitleaks-allow --log-opts="$tip" \
+  --config "$tmp/default.toml" --gitleaks-ignore-path "$tmp/empty"
