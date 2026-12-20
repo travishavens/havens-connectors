@@ -1,0 +1,38 @@
+name: Check connectors
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: connectors-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify-connectors:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      WRANGLER_SEND_METRICS: "false"
+      WRANGLER_HIDE_BANNER: "true"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Scan the source history
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --output scanner.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  scanner.tgz' | sha256sum -c -
+          tar -xzf scanner.tgz gitleaks
+          ./gitleaks git --no-banner --redact=100 "$GITHUB_WORKSPACE"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-fund --no-audit
+      - run: npm run check:directory
+      - run: npm test
+      - run: npm run check:commons

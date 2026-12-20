@@ -1,0 +1,20 @@
+{
+  "name": "havens-connectors",
+  "private": true,
+  "license": "MIT",
+  "workspaces": [
+    "connectors/*"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs connectors/*/test/*.test.mjs",
+    "check:directory": "node scripts/directory.mjs --check",
+    "check:commons": "npm run check --workspace havens-commons-mcp",
+    "build:directory": "node scripts/directory.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.176.0"
+  }
+}

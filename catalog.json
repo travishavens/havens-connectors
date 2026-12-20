@@ -1,0 +1,17 @@
+{
+  "connectors": [
+    {
+      "id": "commons",
+      "name": "Havens Commons",
+      "description": "Ask your AI app to find a practical guide, walk you through the steps and show you the original.",
+      "endpoint": "https://commons.travishavens.com/mcp",
+      "guides": "https://sites.google.com/view/havens-commons",
+      "setup": "https://sites.google.com/view/havens-commons/connect-your-ai",
+      "access": "Read only",
+      "signIn": "No Commons sign-in",
+      "example": "Find the Havens Commons guide to AI voice scams. What should my family agree on before a suspicious call?",
+      "guideLabel": "Read the family guide",
+      "guide": "https://docs.google.com/document/d/1SyJmbzEmS7xH47ms7-OseAGZNaUQiKY26MMd1YCsP3s/edit"
+    }
+  ]
+}
